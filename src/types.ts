@@ -20,10 +20,12 @@ export interface ActionEvent {
   visibility: any;
   createdAt: string;
   payload: any;
+  redigido?: true;
 }
 
 export interface Character {
   id: string;
+  redigido?: true;
   name: string;
   ownerUserId?: string;
   isNPC?: boolean;

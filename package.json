@@ -59,7 +59,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.json --outDir .test-dist --declaration false --declarationMap false && node test/redigido.test.js"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"

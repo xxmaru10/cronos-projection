@@ -1557,12 +1557,22 @@ function reduceNotesCharacterLink(state: SessionState, type: string, p: any): Se
 // Reducer principal — base + plugin
 // ---------------------------------------------------------------------------
 
+const CHARACTER_EVENTS_REDACTED_APPLY = new Set(["CHARACTER_CREATED", "CHARACTER_UPDATED", "CHARACTER_NAME_UPDATED", "CHARACTER_IMAGE_UPDATED"]);
+
 function reduce(state: SessionState, event: ActionEvent): SessionState {
   if ((event.payload as any)?._oversized) return state;
+  // Evento redigido pelo servidor (jogador nao ve NPC/ficha): so eventos de personagem aplicam; o resto e esqueleto.
+  const redigido = (event as any).redigido === true;
+  if (redigido && !CHARACTER_EVENTS_REDACTED_APPLY.has(event.type)) return state;
   const currentState = ensureSystemSkills(state);
   let nextState = reduceFateLegacy(currentState, event);
   const plugin = getCachedSystem(nextState.system ?? "fate");
   if (plugin) nextState = plugin.reducer(nextState, event);
+  if (redigido) {
+    const cid = (event.payload as any)?.characterId ?? (event.payload as any)?.id;
+    const ch = cid ? (nextState as any).characters?.[cid] : undefined;
+    if (ch && !ch.redigido) nextState = { ...nextState, characters: { ...nextState.characters, [cid]: { ...ch, redigido: true } } };
+  }
   return nextState;
 }
 
